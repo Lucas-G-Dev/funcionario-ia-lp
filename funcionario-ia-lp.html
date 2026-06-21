@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Funcionário I.A. — Contexto. Especialização. Resultados.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #07070D;
+    --bg2:      #0E0E1A;
+    --purple:   #7B5CF5;
+    --purple-l: #A78BFA;
+    --purple-d: #5B3FD4;
+    --glow:     rgba(123,92,245,0.35);
+    --white:    #FFFFFF;
+    --muted:    #8B8B9E;
+    --border:   rgba(123,92,245,0.18);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+  #particle-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; opacity: 0.45;
+  }
+  .container { max-width: 860px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+  section { position: relative; z-index: 1; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 100;
+    padding: 16px 0;
+    background: rgba(7,7,13,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  nav .inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+  .logo-text { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.25rem; letter-spacing: 0.04em; }
+  .logo-text span { color: var(--purple-l); }
+  .nav-cta {
+    background: var(--purple); color: #fff; border: none;
+    padding: 10px 22px; border-radius: 6px;
+    font-family: 'Inter', sans-serif; font-size: 0.82rem; font-weight: 600;
+    letter-spacing: 0.04em; cursor: pointer; transition: background 0.2s; text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--purple-d); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    text-align: center; padding: 120px 24px 80px;
+  }
+  .eyebrow {
+    display: inline-block; font-size: 0.72rem; font-weight: 600;
+    letter-spacing: 0.18em; text-transform: uppercase; color: var(--purple-l);
+    border: 1px solid var(--border); padding: 6px 16px; border-radius: 100px;
+    margin-bottom: 28px; background: rgba(123,92,245,0.08);
+  }
+  h1 {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: clamp(2.4rem, 7vw, 4.2rem); line-height: 1.05;
+    letter-spacing: -0.01em; margin-bottom: 24px;
+  }
+  h1 .accent { color: var(--purple-l); }
+  h1 .lb { display: block; }
+  .hero-sub { font-size: clamp(1rem, 2.5vw, 1.2rem); color: var(--muted); max-width: 600px; margin: 0 auto 44px; line-height: 1.7; }
+
+  /* BUTTONS */
+  .btn-primary {
+    display: inline-block;
+    background: linear-gradient(135deg, var(--purple) 0%, #9B5EF7 100%);
+    color: #fff; text-decoration: none;
+    padding: 18px 44px; border-radius: 8px;
+    font-family: 'Rajdhani', sans-serif; font-weight: 700;
+    font-size: 1.1rem; letter-spacing: 0.06em; text-transform: uppercase;
+    cursor: pointer; border: none;
+    box-shadow: 0 0 40px rgba(123,92,245,0.4);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: rgba(255,255,255,0.1);
+    transform: skewX(-20deg); transition: left 0.4s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 60px rgba(123,92,245,0.6); }
+  .btn-primary:hover::after { left: 150%; }
+  .btn-note { display: block; font-size: 0.75rem; color: var(--muted); margin-top: 12px; letter-spacing: 0.03em; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* PAIN */
+  .pain { padding: 100px 0 80px; text-align: center; }
+  .pain h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(1.8rem, 5vw, 3rem); font-weight: 700; margin-bottom: 20px; letter-spacing: -0.01em; }
+  .pain > .container > p { color: var(--muted); font-size: 1.05rem; max-width: 580px; margin: 0 auto 48px; line-height: 1.75; }
+  .pain-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 20px; }
+  .pain-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 28px 22px; text-align: left; }
+  .pain-card .icon { font-size: 1.5rem; margin-bottom: 14px; }
+  .pain-card h3 { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.04em; margin-bottom: 8px; text-transform: uppercase; color: var(--white); }
+  .pain-card p { font-size: 0.88rem; color: var(--muted); margin: 0; line-height: 1.6; }
+
+  /* REVEAL */
+  .reveal { padding: 100px 0; text-align: center; }
+  .reveal .label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--purple-l); margin-bottom: 20px; }
+  .reveal h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; margin-bottom: 24px; }
+  .reveal p { color: var(--muted); font-size: 1.05rem; max-width: 580px; margin: 0 auto 16px; line-height: 1.75; }
+
+  /* MECHANISM */
+  .mechanism { padding: 80px 0 100px; }
+  .mechanism .section-label { text-align: center; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--purple-l); margin-bottom: 20px; }
+  .mechanism h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700; text-align: center; letter-spacing: -0.01em; margin-bottom: 60px; }
+  .formula { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .formula-item { padding: 32px 24px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--bg2); transition: background 0.2s; }
+  .formula-item:hover { background: rgba(123,92,245,0.06); }
+  .formula-item:nth-child(3), .formula-item:nth-child(6) { border-right: none; }
+  .formula-item:nth-child(4), .formula-item:nth-child(5), .formula-item:nth-child(6) { border-bottom: none; }
+  .formula-num { font-family: 'Rajdhani', sans-serif; font-size: 2.5rem; font-weight: 700; color: var(--purple); opacity: 0.3; line-height: 1; margin-bottom: 8px; }
+  .formula-title { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--white); margin-bottom: 8px; }
+  .formula-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.5; }
+
+  /* MODULES */
+  .modules { padding: 80px 0 100px; background: linear-gradient(180deg, transparent, rgba(123,92,245,0.04) 50%, transparent); }
+  .modules h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700; text-align: center; margin-bottom: 12px; letter-spacing: -0.01em; }
+  .modules .subtitle { text-align: center; color: var(--muted); margin-bottom: 52px; font-size: 1rem; }
+  .module-list { display: flex; flex-direction: column; gap: 8px; }
+  .module-item { display: flex; align-items: flex-start; gap: 20px; padding: 24px 28px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg2); transition: border-color 0.2s, background 0.2s; }
+  .module-item:hover { border-color: var(--purple); background: rgba(123,92,245,0.06); }
+  .module-num { font-family: 'Rajdhani', sans-serif; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; color: var(--purple-l); min-width: 32px; padding-top: 3px; }
+  .module-content h3 { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1.05rem; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .module-content p { font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+
+  /* FOR WHO */
+  .for-who { padding: 80px 0 100px; text-align: center; }
+  .for-who h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 700; margin-bottom: 50px; letter-spacing: -0.01em; }
+  .who-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; text-align: left; }
+  .who-card { padding: 26px 24px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg2); display: flex; gap: 14px; align-items: flex-start; }
+  .who-card.yes { border-color: rgba(123,92,245,0.3); }
+  .who-card.no  { border-color: rgba(139,139,158,0.2); }
+  .who-icon { font-size: 1.1rem; margin-top: 2px; }
+  .who-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.55; }
+  .who-card p strong { display: block; font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 0.95rem; letter-spacing: 0.04em; color: var(--white); margin-bottom: 4px; text-transform: uppercase; }
+
+  /* OBJECTIONS */
+  .objections { padding: 80px 0 100px; background: var(--bg2); }
+  .objections h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(1.6rem, 4vw, 2.4rem); font-weight: 700; text-align: center; margin-bottom: 48px; letter-spacing: -0.01em; }
+  .objection-item { max-width: 660px; margin: 0 auto 28px; padding: 28px; border-left: 3px solid var(--purple); background: rgba(123,92,245,0.05); border-radius: 0 8px 8px 0; }
+  .objection-q { font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 1rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--purple-l); margin-bottom: 10px; }
+  .objection-a { font-size: 0.92rem; color: var(--muted); line-height: 1.65; }
+
+  /* FORM */
+  .form-section { padding: 100px 0 120px; text-align: center; }
+  .form-section .label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--purple-l); margin-bottom: 16px; }
+  .form-section h2 { font-family: 'Rajdhani', sans-serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; margin-bottom: 16px; letter-spacing: -0.01em; }
+  .form-section .sub { color: var(--muted); font-size: 1rem; margin-bottom: 48px; max-width: 520px; margin-left: auto; margin-right: auto; line-height: 1.7; }
+  .form-box { max-width: 480px; margin: 0 auto; background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; padding: 40px 36px; box-shadow: 0 0 80px rgba(123,92,245,0.12); }
+  .form-group { margin-bottom: 18px; text-align: left; }
+  .form-group label { display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .form-group input, .form-group select {
+    width: 100%; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+    border-radius: 7px; padding: 13px 16px; color: var(--white);
+    font-family: 'Inter', sans-serif; font-size: 0.95rem; outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s; -webkit-appearance: none;
+  }
+  .form-group input::placeholder { color: var(--muted); opacity: 0.6; }
+  .form-group input:focus, .form-group select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(123,92,245,0.15); }
+  .form-group select { cursor: pointer; color: var(--muted); }
+  .form-group select option { background: #1a1a2e; color: var(--white); }
+  .form-submit { width: 100%; margin-top: 8px; }
+  .form-privacy { font-size: 0.74rem; color: var(--muted); margin-top: 16px; line-height: 1.5; }
+  .form-success { display: none; text-align: center; padding: 20px 0; }
+  .form-success .check { font-size: 3rem; margin-bottom: 16px; }
+  .form-success h3 { font-family: 'Rajdhani', sans-serif; font-size: 1.6rem; font-weight: 700; margin-bottom: 10px; }
+  .form-success p { color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+
+  /* URGÊNCIA */
+  .urgency-bar { background: linear-gradient(90deg, var(--purple-d), var(--purple)); padding: 14px 24px; text-align: center; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.04em; position: relative; z-index: 1; }
+  .pulse { display: inline-block; width: 8px; height: 8px; background: #fff; border-radius: 50%; margin-right: 8px; animation: pulse 1.5s ease-in-out infinite; vertical-align: middle; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.5;transform:scale(.7)} }
+
+  footer { padding: 40px 24px; text-align: center; border-top: 1px solid var(--border); position: relative; z-index: 1; }
+  footer p { font-size: 0.78rem; color: var(--muted); letter-spacing: 0.02em; }
+
+  .fade-up { opacity: 0; transform: translateY(28px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 640px) {
+    .formula { grid-template-columns: 1fr 1fr; }
+    .formula-item { border-bottom: 1px solid var(--border) !important; border-right: 1px solid var(--border) !important; }
+    .formula-item:nth-child(2n) { border-right: none !important; }
+    .formula-item:nth-child(5), .formula-item:nth-child(6) { border-bottom: none !important; }
+    .who-grid { grid-template-columns: 1fr; }
+    .form-box { padding: 30px 22px; }
+  }
+  @media (max-width: 420px) {
+    .formula { grid-template-columns: 1fr; }
+    .formula-item { border-right: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<nav>
+  <div class="inner">
+    <div class="logo-text">FUNCIONÁRIO <span>I.A.</span></div>
+    <a href="#cadastro" class="nav-cta">QUERO MEU ACESSO</a>
+  </div>
+</nav>
+
+<div class="urgency-bar" style="margin-top:57px;">
+  <span class="pulse"></span>
+  TURMA COM VAGAS LIMITADAS — INSCRIÇÕES ABERTAS POR TEMPO LIMITADO
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow">MÉTODO FUNCIONÁRIO I.A.</div>
+    <h1>
+      <span class="lb">Você não precisa aprender</span>
+      <span class="lb accent">mais um prompt.</span>
+      <span class="lb">Precisa treinar um</span>
+      <span class="accent">especialista digital.</span>
+    </h1>
+    <p class="hero-sub">
+      Enquanto outros continuam digitando perguntas genéricas, profissionais que dominam o Método Funcionário I.A. operam com colaboradores treinados que entendem o negócio, seguem processos e entregam resultados.
+    </p>
+    <a href="#cadastro" class="btn-primary">QUERO CRIAR MEU FUNCIONÁRIO I.A.</a>
+    <span class="btn-note">✓ Sem cartão de crédito agora &nbsp;·&nbsp; Acesso imediato após confirmação</span>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- DOR -->
+<section class="pain">
+  <div class="container">
+    <div class="fade-up">
+      <h2>Você reconhece alguma dessas situações?</h2>
+      <p>Antes de falar em solução, preciso ser honesto sobre o problema. Porque se você está aqui, provavelmente já viveu pelo menos uma dessas situações.</p>
+    </div>
+    <div class="pain-cards fade-up">
+      <div class="pain-card">
+        <div class="icon">⚠️</div>
+        <h3>Respostas genéricas</h3>
+        <p>Você faz a pergunta, a IA responde, mas parece que qualquer pessoa no Google teria a mesma resposta. Sem profundidade. Sem contexto do seu negócio.</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">🔄</div>
+        <h3>Tentativa e erro infinito</h3>
+        <p>Você reescreve o prompt. Tenta de outro jeito. Muda as palavras. E ainda assim o resultado parece vazio. Você gasta mais tempo ajustando do que produzindo.</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">📉</div>
+        <h3>Sensação de que não funciona pra você</h3>
+        <p>Você vê cases incríveis, mas quando tenta no seu negócio, a IA parece não entender nada. Você começa a achar que o problema é você.</p>
+      </div>
+      <div class="pain-card">
+        <div class="icon">⏱️</div>
+        <h3>IA que te faz perder tempo</h3>
+        <p>No final das contas, a IA cria mais trabalho do que resolve. Você edita, reescreve, corrige. Seria mais rápido ter feito você mesmo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- VIRADA -->
+<section class="reveal">
+  <div class="container">
+    <div class="fade-up">
+      <div class="label">A DESCOBERTA QUE MUDA TUDO</div>
+      <h2>A IA não é limitada.<br><span style="color:var(--purple-l)">O contexto é.</span></h2>
+      <p>A IA não adivinha intenções. Não conhece seu negócio. Não sabe seu processo. Ela responde exatamente ao contexto que recebe.</p>
+      <p>Quanto melhor o contexto, mais precisa a resposta. A diferença entre quem consegue resultados extraordinários e quem ainda recebe respostas superficiais não é inteligência. É <strong style="color:var(--white)">arquitetura de contexto.</strong></p>
+    </div>
+    <div style="margin-top:48px" class="fade-up">
+      <a href="#cadastro" class="btn-primary">QUERO APRENDER O MÉTODO</a>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- MECANISMO -->
+<section class="mechanism">
+  <div class="container">
+    <div class="section-label fade-up">O MÉTODO EXCLUSIVO</div>
+    <h2 class="fade-up">A Fórmula do Funcionário I.A.</h2>
+    <div class="formula fade-up">
+      <div class="formula-item">
+        <div class="formula-num">01</div>
+        <div class="formula-title">Função</div>
+        <div class="formula-desc">Defina o papel exato que o especialista digital vai exercer no seu negócio.</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-num">02</div>
+        <div class="formula-title">Contexto</div>
+        <div class="formula-desc">Alimente com tudo que o seu negócio, mercado e cliente precisam. Contexto é o ativo.</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-num">03</div>
+        <div class="formula-title">Conhecimento</div>
+        <div class="formula-desc">Transfira o seu know-how para o especialista digital. Ele aprende com você.</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-num">04</div>
+        <div class="formula-title">Protocolos</div>
+        <div class="formula-desc">Defina como ele deve agir, responder e tomar decisão em cada situação.</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-num">05</div>
+        <div class="formula-title">Memória</div>
+        <div class="formula-desc">Construa memória operacional para que o especialista evolua com o tempo.</div>
+      </div>
+      <div class="formula-item">
+        <div class="formula-num">06</div>
+        <div class="formula-title">Especialização</div>
+        <div class="formula-desc">Um Funcionário I.A. treinado que entende seu negócio e entrega resultados reais.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- MÓDULOS -->
+<section class="modules">
+  <div class="container">
+    <h2 class="fade-up">O que você vai dominar</h2>
+    <p class="subtitle fade-up">6 módulos que transformam como você opera com I.A.</p>
+    <div class="module-list fade-up">
+      <div class="module-item">
+        <div class="module-num">M01</div>
+        <div class="module-content">
+          <h3>Fundamentos do Funcionário I.A.</h3>
+          <p>Por que prompts falham e como a arquitetura de contexto resolve. A mudança de mentalidade que separa usuários de operadores.</p>
+        </div>
+      </div>
+      <div class="module-item">
+        <div class="module-num">M02</div>
+        <div class="module-content">
+          <h3>Arquitetura de Contexto</h3>
+          <p>Como estruturar, organizar e transferir conhecimento para a IA de forma sistemática e escalável.</p>
+        </div>
+      </div>
+      <div class="module-item">
+        <div class="module-num">M03</div>
+        <div class="module-content">
+          <h3>MCP Aplicado</h3>
+          <p>O protocolo que conecta especialistas digitais a ferramentas, sistemas e dados do seu negócio.</p>
+        </div>
+      </div>
+      <div class="module-item">
+        <div class="module-num">M04</div>
+        <div class="module-content">
+          <h3>Construindo Funcionários I.A.</h3>
+          <p>Criação prática de especialistas para marketing, vendas, conteúdo, análise, planejamento e desenvolvimento.</p>
+        </div>
+      </div>
+      <div class="module-item">
+        <div class="module-num">M05</div>
+        <div class="module-content">
+          <h3>Sistema Operacional do Profissional</h3>
+          <p>Como integrar os Funcionários I.A. na sua rotina e criar um sistema que opera por você.</p>
+        </div>
+      </div>
+      <div class="module-item">
+        <div class="module-num">M06</div>
+        <div class="module-content">
+          <h3>Claude Code & Codex</h3>
+          <p>Uso correto das ferramentas mais poderosas disponíveis hoje. Sem precisar saber programar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PARA QUEM -->
+<section class="for-who">
+  <div class="container">
+    <h2 class="fade-up">Esse método é para você?</h2>
+    <div class="who-grid fade-up">
+      <div class="who-card yes">
+        <div class="who-icon">✅</div>
+        <p><strong>Empreendedor e gestor</strong>Que quer usar IA para operar com mais velocidade sem depender de equipes grandes.</p>
+      </div>
+      <div class="who-card yes">
+        <div class="who-icon">✅</div>
+        <p><strong>Profissional de marketing</strong>Que precisa de mais conteúdo, mais rápido, com mais consistência e sem bloqueio criativo.</p>
+      </div>
+      <div class="who-card yes">
+        <div class="who-icon">✅</div>
+        <p><strong>Analista e estrategista</strong>Que quer transformar dados e informações em decisões mais rápidas com suporte de I.A.</p>
+      </div>
+      <div class="who-card yes">
+        <div class="who-icon">✅</div>
+        <p><strong>Quem já usa ChatGPT</strong>Mas sente que está usando apenas 5% do potencial real e quer resultados profissionais.</p>
+      </div>
+      <div class="who-card no">
+        <div class="who-icon">❌</div>
+        <p><strong>Quem busca atalho mágico</strong>Se você espera que uma lista de prompts resolva tudo sem nenhum esforço de estruturação.</p>
+      </div>
+      <div class="who-card no">
+        <div class="who-icon">❌</div>
+        <p><strong>Quem não vai aplicar</strong>O método funciona para quem pratica. Teoria sem execução gera o mesmo resultado de sempre.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- OBJEÇÕES -->
+<section class="objections">
+  <div class="container">
+    <h2 class="fade-up">Perguntas que aparecem antes de decidir</h2>
+    <div class="objection-item fade-up">
+      <div class="objection-q">"Não sei nada de programação."</div>
+      <div class="objection-a">O método foi construído para profissionais de negócio, não para desenvolvedores. Você não vai escrever código. Vai aprender a arquitetar contexto — e isso é muito mais poderoso do que programar.</div>
+    </div>
+    <div class="objection-item fade-up">
+      <div class="objection-q">"Já uso ChatGPT há meses."</div>
+      <div class="objection-a">Usar o ChatGPT não é o mesmo que saber operar IA. Quem usa prompts avulsos está na fase equivalente a digitar URLs aleatórias no navegador. O Funcionário I.A. ensina a construir sistemas, não fazer perguntas.</div>
+    </div>
+    <div class="objection-item fade-up">
+      <div class="objection-q">"Isso funciona para o meu tipo de negócio?"</div>
+      <div class="objection-a">O método é agnóstico de setor. Marketing, vendas, gestão, conteúdo, análise — se existe processo e conhecimento no seu negócio, existe Funcionário I.A. para executar.</div>
+    </div>
+    <div class="objection-item fade-up">
+      <div class="objection-q">"Quanto tempo vou precisar?"</div>
+      <div class="objection-a">O conteúdo é direto ao ponto, sem rodeios. Você consegue absorver os fundamentos e criar seu primeiro Funcionário I.A. ainda na primeira semana de acesso.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FORM -->
+<section class="form-section" id="cadastro">
+  <div class="container">
+    <div class="label fade-up">GARANTA SUA VAGA</div>
+    <h2 class="fade-up">Comece a criar seus<br><span style="color:var(--purple-l)">especialistas digitais</span> agora.</h2>
+    <p class="sub fade-up">Preencha o formulário abaixo e garanta seu acesso. As vagas são limitadas por turma para garantir qualidade na experiência.</p>
+    <div class="form-box fade-up">
+      <div id="form-fields">
+        <div class="form-group">
+          <label for="nome">Seu nome completo</label>
+          <input type="text" id="nome" placeholder="Como você se chama?" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="email">Melhor e-mail</label>
+          <input type="email" id="email" placeholder="seu@email.com" autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label for="whatsapp">WhatsApp (com DDD)</label>
+          <input type="tel" id="whatsapp" placeholder="(00) 00000-0000" autocomplete="tel">
+        </div>
+        <div class="form-group">
+          <label for="perfil">Qual melhor descreve você?</label>
+          <select id="perfil">
+            <option value="" disabled selected>Selecione seu perfil</option>
+            <option>Empreendedor / Dono de negócio</option>
+            <option>Gestor / Líder de equipe</option>
+            <option>Profissional de marketing</option>
+            <option>Analista / Estrategista</option>
+            <option>Freelancer / Consultor</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <button class="btn-primary form-submit" onclick="handleSubmit()">QUERO MEU FUNCIONÁRIO I.A.</button>
+        <p class="form-privacy">🔒 Seus dados são privados e nunca serão compartilhados. Ao cadastrar, você receberá informações sobre o curso por e-mail e WhatsApp.</p>
+      </div>
+      <div class="form-success" id="form-success">
+        <div class="check">✅</div>
+        <h3>Cadastro confirmado!</h3>
+        <p>Você está na lista. Em breve você receberá as instruções de acesso no e-mail e WhatsApp informados.<br><br>Prepare-se para operar em outro nível.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 Funcionário I.A. · Método de Especialização em Inteligência Artificial · Todos os direitos reservados</p>
+  <p style="margin-top:8px">CONTEXTO · ESPECIALIZAÇÃO · RESULTADOS</p>
+</footer>
+
+<script>
+/* PARTÍCULAS */
+(function(){
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [];
+  const COUNT = 80;
+  function resize(){ W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  class Particle {
+    constructor(){ this.reset(); }
+    reset(){ this.x=Math.random()*W; this.y=Math.random()*H; this.r=Math.random()*1.8+0.5; this.vx=(Math.random()-.5)*.3; this.vy=(Math.random()-.5)*.3; this.alpha=Math.random()*.6+.15; }
+    update(){ this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>W||this.y<0||this.y>H) this.reset(); }
+    draw(){ ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle=`rgba(123,92,245,${this.alpha})`; ctx.fill(); }
+  }
+  for(let i=0;i<COUNT;i++) particles.push(new Particle());
+  function drawLines(){
+    for(let i=0;i<particles.length;i++) for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y;
+      const d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){ ctx.beginPath(); ctx.strokeStyle=`rgba(123,92,245,${.12*(1-d/120)})`; ctx.lineWidth=.5; ctx.moveTo(particles[i].x,particles[i].y); ctx.lineTo(particles[j].x,particles[j].y); ctx.stroke(); }
+    }
+  }
+  function loop(){ ctx.clearRect(0,0,W,H); particles.forEach(p=>{p.update();p.draw();}); drawLines(); requestAnimationFrame(loop); }
+  loop();
+})();
+
+/* FADE UP */
+(function(){
+  const els = document.querySelectorAll('.fade-up');
+  const io = new IntersectionObserver(entries => entries.forEach(e=>{ if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);} }),{threshold:.12});
+  els.forEach(el=>io.observe(el));
+})();
+
+/* MASK WHATSAPP */
+document.getElementById('whatsapp').addEventListener('input',function(e){
+  let v=e.target.value.replace(/\D/g,'').slice(0,11);
+  if(v.length>=7) v='('+v.slice(0,2)+') '+v.slice(2,7)+'-'+v.slice(7);
+  else if(v.length>=3) v='('+v.slice(0,2)+') '+v.slice(2);
+  else if(v.length>=1) v='('+v;
+  e.target.value=v;
+});
+
+/* SUBMIT */
+function handleSubmit(){
+  const nome=document.getElementById('nome').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const whatsapp=document.getElementById('whatsapp').value.trim();
+  const perfil=document.getElementById('perfil').value;
+  if(!nome||!email||!whatsapp||!perfil){ alert('Por favor, preencha todos os campos antes de continuar.'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ alert('Informe um e-mail válido.'); return; }
+  /* INTEGRAÇÃO: webhook / API / plataforma de e-mail aqui */
+  document.getElementById('form-fields').style.display='none';
+  document.getElementById('form-success').style.display='block';
+}
+</script>
+</body>
+</html>
